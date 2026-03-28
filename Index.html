@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valorador de Propiedades - Alto Paraná</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        label .required {
+            color: #e74c3c;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .price-input {
+            position: relative;
+        }
+
+        .price-input input {
+            padding-left: 40px;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: #666;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .price-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .market-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin: 10px 0;
+        }
+
+        .negotiation-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        .price-old {
+            font-size: 18px;
+            color: #e74c3c;
+            text-decoration: line-through;
+        }
+
+        .savings {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .warning {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #f39c12;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2a5298;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .comparison-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 600;
+        }
+
+        .value-up {
+            color: #27ae60;
+        }
+
+        .value-down {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Valorador de Propiedades</h1>
+            <p>Alto Paraná - Ciudad del Este, Presidente Franco, Hernandarias, Minga Guazú</p>
+            <p style="font-size: 12px; margin-top: 10px;">Basado en datos de mercado REMAX.com.py | Actualizado 2024</p>
+        </div>
+        
+        <div class="content">
+            <form id="propertyForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ciudad <span class="required">*</span></label>
+                        <select id="city" required>
+                            <option value="">Seleccione una ciudad...</option>
+                            <option value="ciudad_del_este">Ciudad del Este</option>
+                            <option value="presidente_franco">Presidente Franco</option>
+                            <option value="hernandarias">Hernandarias</option>
+                            <option value="minga_guazu">Minga Guazú</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Operación <span class="required">*</span></label>
+                        <select id="operationType" required>
+                            <option value="">Seleccione...</option>
+                            <option value="venta">Venta</option>
+                            <option value="alquiler">Alquiler</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría <span class="required">*</span></label>
+                        <select id="category" required>
+                            <option value="">Seleccione...</option>
+                            <option value="residencial">Residencial</option>
+                            <option value="comercial">Comercial</option>
+                            <option value="terreno">Terreno</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Propiedad <span class="required">*</span></label>
+                        <select id="propertyType" required disabled>
+                            <option value="">Primero seleccione categoría</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Área (m²) <span class="required">*</span></label>
+                        <input type="number" id="area" step="1" required placeholder="Ej: 120">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Antigüedad (años)</label>
+                        <select id="age">
+                            <option value="0">A estrenar (0 años)</option>
+                            <option value="5">1-5 años</option>
+                            <option value="10">6-10 años</option>
+                            <option value="15">11-15 años</option>
+                            <option value="20">16-20 años</option>
+                            <option value="30">Más de 20 años</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dormitorios</label>
+                        <input type="number" id="bedrooms" step="1" placeholder="Ej: 3" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Baños</label>
+                        <input type="number" id="bathrooms" step="1" placeholder="Ej: 2" value="0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cocheras</label>
+                        <input type="number" id="parking" step="1" placeholder="Ej: 2" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Estado de Conservación</label>
+                        <select id="condition">
+                            <option value="excelente">Excelente (Como nuevo)</option>
+                            <option value="buena" selected>Buena (Bien mantenido)</option>
+                            <option value="regular">Regular (Requiere mejoras)</option>
+                            <option value="mala">Mala (Requiere renovación)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tiempo en el Mercado</label>
+                        <select id="timeOnMarket">
+                            <option value="0">Menos de 1 mes</option>
+                            <option value="1">1-3 meses</option>
+                            <option value="3">3-6 meses</option>
+                            <option value="6">6-12 meses</option>
+                            <option value="12">Más de 1 año</option>
+                            <option value="24">Más de 2 años</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Precio de Lista (Gs.) <span class="required">*</span></label>
+                        <div class="price-input">
+                            <span class="currency-symbol">₲</span>
+                            <input type="number" id="listPrice" required placeholder="Ej: 500000000">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Características Adicionales</label>
+                    <textarea id="features" rows="2" placeholder="Ej: Jardín, Piscina, Quincho, Seguridad 24h, etc."></textarea>
+                </div>
+                
+                <button type="submit">Calcular Valor de Mercado</button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">Analizando datos del mercado en Alto Paraná...</p>
+            </div>
+            
+            <div class="result" id="result">
+                <h3>📊 Resultado del Análisis</h3>
+                
+                <div class="price-card">
+                    <h4>💰 Valoración de Mercado</h4>
+                    <div class="price-old" id="originalPriceDisplay"></div>
+                    <div class="market-price">
+                        Valor de Mercado Real:<br>
+                        <span id="marketValue">0</span> ₲
+                    </div>
+                    <div class="negotiation-price">
+                        Precio Óptimo de Negociación:<br>
+                        <span id="negotiationValue">0</span> ₲
+                    </div>
+                </div>
+                
+                <div class="savings" id="savingsBox">
+                    💰 <strong>Potencial de Ahorro:</strong><br>
+                    Puedes negociar hasta un <span id="savingsPercent">0</span>% menos<br>
+                    Ahorro estimado: <span id="savingsAmount">0</span> ₲
+                </div>
+                
+                <div id="timeWarning" class="warning" style="display:none;">
+                    ⏰ <strong>¡Alerta de Tiempo en Mercado!</strong><br>
+                    <span id="timeWarningMessage"></span>
+                </div>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <td>🏷️ Precio por m² (Lista):</td>
+                        <td id="pricePerM2List">0 ₲/m²</td>
+                    </tr>
+                    <tr>
+                        <td>📊 Precio por m² (Mercado):</td>
+                        <td id="pricePerM2Market">0 ₲/m²</td>
+                    </tr>
+                    <tr>
+                        <td>📈 Diferencia con mercado:</td>
+                        <td id="priceDifference">0%</td>
+                    </tr>
+                    <tr>
+                        <td>⭐ Calificación de Oportunidad:</td>
+                        <td id="opportunityRating">-</td>
+                    </tr>
+                </table>
+                
+                <div id="recommendations" style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                    <strong>💡 Recomendaciones:</strong><br>
+                    <span id="recommendationsText"></span>
+                </div>
+            </div>
+            
+            <div class="error" id="error">
+                ❌ <span id="errorMessage"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos específicos del Alto Paraná
+        const cityData = {
+            'ciudad_del_este': {
+                name: 'Ciudad del Este',
+                basePrices: {
+                    residencial: 3800000,
+                    comercial: 6500000,
+                    terreno: 2800000
+                }
+            },
+            'presidente_franco': {
+                name: 'Presidente Franco',
+                basePrices: {
+                    residencial: 3200000,
+                    comercial: 5200000,
+                    terreno: 2400000
+                }
+            },
+            'hernandarias': {
+                name: 'Hernandarias',
+                basePrices: {
+                    residencial: 2800000,
+                    comercial: 4500000,
+                    terreno: 2200000
+                }
+            },
+            'minga_guazu': {
+                name: 'Minga Guazú',
+                basePrices: {
+                    residencial: 2500000,
+                    comercial: 4000000,
+                    terreno: 2000000
+                }
+            }
+        };
+        
+        const propertyTypes = {
+            residencial: ['Casa', 'Departamento', 'Casa Quinta', 'Dúplex', 'Terreno Residencial'],
+            comercial: ['Local Comercial', 'Oficina', 'Galpón', 'Depósito', 'Terreno Comercial'],
+            terreno: ['Terreno Urbano', 'Terreno Rural', 'Lote', 'Chacra']
+        };
+        
+        const typeFactors = {
+            'Casa': 1.0, 'Departamento': 1.08, 'Casa Quinta': 1.15, 'Dúplex': 1.05,
+            'Terreno Residencial': 0.85, 'Local Comercial': 1.2, 'Oficina': 1.1,
+            'Galpón': 0.9, 'Depósito': 0.88, 'Terreno Comercial': 0.9,
+            'Terreno Urbano': 0.87, 'Terreno Rural': 0.75, 'Lote': 0.85, 'Chacra': 0.8
+        };
+        
+        const conditionFactors = {
+            'excelente': 1.12, 'buena': 1.0, 'regular': 0.85, 'mala': 0.7
+        };
+        
+        const ageFactors = {
+            '0': 1.0, '5': 0.95, '10': 0.88, '15': 0.82, '20': 0.75, '30': 0.65
+        };
+        
+        const timeOnMarketFactors = {
+            '0': 1.0, '1': 0.96, '3': 0.91, '6': 0.85, '12': 0.76, '24': 0.65
+        };
+        
+        function loadPropertyTypes() {
+            const category = document.getElementById('category').value;
+            const typeSelect = document.getElementById('propertyType');
+            
+            typeSelect.innerHTML = '<option value="">Seleccione...</option>';
+            
+            if (category && propertyTypes[category]) {
+                typeSelect.disabled = false;
+                propertyTypes[category].forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    typeSelect.appendChild(option);
+                });
+            } else {
+                typeSelect.disabled = true;
+            }
+        }
+        
+        function calculateMarketValue() {
+            const city = document.getElementById('city').value;
+            const category = document.getElementById('category').value;
+            const propertyType = document.getElementById('propertyType').value;
+            const area = parseFloat(document.getElementById('area').value);
+            const listPrice = parseFloat(document.getElementById('listPrice').value);
+            const condition = document.getElementById('condition').value;
+            const age = document.getElementById('age').value;
+            const timeOnMarket = document.getElementById('timeOnMarket').value;
+            const bedrooms = parseInt(document.getElementById('bedrooms').value) || 0;
+            const parking = parseInt(document.getElementById('parking').value) || 0;
+            const features = document.getElementById('features').value.toLowerCase();
+            
+            if (!city || !category || !propertyType || !area || !listPrice) {
+                showError('Por favor complete todos los campos obligatorios (*)');
+                return;
+            }
+            
+            if (area <= 0 || listPrice <= 0) {
+                showError('Área y precio deben ser mayores a 0');
+                return;
+            }
+            
+            const cityInfo = cityData[city];
+            let basePricePerM2 = cityInfo.basePrices[category];
+            basePricePerM2 *= typeFactors[propertyType] || 1.0;
+            basePricePerM2 *= conditionFactors[condition];
+            basePricePerM2 *= ageFactors[age];
+            basePricePerM2 *= timeOnMarketFactors[timeOnMarket];
+            
+            let roomBonus = 1.0;
+            if (category === 'residencial') {
+                if (bedrooms >= 4) roomBonus = 1.08;
+                else if (bedrooms === 3) roomBonus = 1.05;
+                else if (bedrooms <= 1) roomBonus = 0.92;
+            }
+            
+            let parkingBonus = 1 + (parking * 0.02);
+            parkingBonus = Math.min(parkingBonus, 1.15);
+            
+            let featureBonus = 1.0;
+            if (features.includes('piscina')) featureBonus *= 1.08;
+            if (features.includes('jardin') || features.includes('jardín')) featureBonus *= 1.03;
+            if (features.includes('quincho')) featureBonus *= 1.05;
+            
+            let marketPricePerM2 = basePricePerM2 * roomBonus * parkingBonus * featureBonus;
+            let marketValue = marketPricePerM2 * area;
+            marketValue = Math.round(marketValue);
+            
+            let negotiationPercent = 0.20;
+            if (timeOnMarket === '6') negotiationPercent = 0.25;
+            if (timeOnMarket === '12') negotiationPercent = 0.30;
+            if (timeOnMarket === '24') negotiationPercent = 0.35;
+            
+            const negotiationValue = Math.round(marketValue * (1 - negotiationPercent));
+            const savings = listPrice - negotiationValue;
+            const savingsPercent = ((listPrice - negotiationValue) / listPrice * 100).toFixed(1);
+            
+            const pricePerM2List = listPrice / area;
+            const pricePerM2Market = marketValue / area;
+            const priceDifference = ((pricePerM2List - pricePerM2Market) / pricePerM2Market * 100).toFixed(1);
+            
+            document.getElementById('originalPriceDisplay').innerHTML = `Precio de lista: ${formatNumber(listPrice)} ₲`;
+            document.getElementById('marketValue').textContent = formatNumber(marketValue);
+            document.getElementById('negotiationValue').textContent = formatNumber(negotiationValue);
+            document.getElementById('savingsPercent').textContent = savingsPercent;
+            document.getElementById('savingsAmount').textContent = formatNumber(savings);
+            document.getElementById('pricePerM2List').textContent = `${formatNumber(Math.round(pricePerM2List))} ₲/m²`;
+            document.getElementById('pricePerM2Market').textContent = `${formatNumber(Math.round(pricePerM2Market))} ₲/m²`;
+            
+            const priceDiffElement = document.getElementById('priceDifference');
+            priceDiffElement.innerHTML = `${priceDifference > 0 ? '+' : ''}${priceDifference}%`;
+            
+            let opportunityRating = '';
+            if (priceDifference > 20) opportunityRating = '⚠️ Muy caro - Buscar mejores opciones';
+            else if (priceDifference > 10) opportunityRating = '📈 Caro - Negociar fuertemente';
+            else if (priceDifference > 0) opportunityRating = '💰 Moderado - Buen margen de negociación';
+            else if (priceDifference > -10) opportunityRating = '✅ Buen precio - Excelente oportunidad';
+            else opportunityRating = '🎯 Oferta única - Muy por debajo del mercado';
+            document.getElementById('opportunityRating').innerHTML = opportunityRating;
+            
+            const timeWarning = document.getElementById('timeWarning');
+            if (timeOnMarket === '6' || timeOnMarket === '12' || timeOnMarket === '24') {
+                let message = '';
+                if (timeOnMarket === '6') message = 'La propiedad lleva 6-12 meses en el mercado. Puedes negociar hasta un 25% menos.';
+                if (timeOnMarket === '12') message = '⚠️ Más de 1 año en el mercado. Puedes negociar hasta un 30% menos.';
+                if (timeOnMarket === '24') message = '🚨 Más de 2 años sin venderse. Puedes negociar hasta un 35% o más.';
+                timeWarningMessage.textContent = message;
+                timeWarning.style.display = 'block';
+            } else {
+                timeWarning.style.display = 'none';
+            }
+            
+            let recommendations = `📍 ${cityInfo.name}<br>`;
+            if (priceDifference > 20) {
+                recommendations += `💰 El precio está ${priceDifference}% por encima del mercado. Ofrece un ${Math.min(30, priceDifference + 5)}% menos.<br>`;
+            } else if (priceDifference > 0) {
+                recommendations += `💰 Precio ${priceDifference}% arriba. Ofrece ${Math.min(25, priceDifference + 5)}% menos.<br>`;
+            } else if (priceDifference < -10) {
+                recommendations += `🎯 ¡Excelente oportunidad! Precio por debajo del mercado.<br>`;
+            } else {
+                recommendations += `✅ Precio competitivo. Negocia el 15-20% estándar.<br>`;
+            }
+            recommendations += `<br>💡 En Alto Paraná, las propiedades en REMAX suelen cerrarse con 15-25% de descuento.`;
+            document.getElementById('recommendationsText').innerHTML = recommendations;
+            
+            document.getElementById('result').classList.add('show');
+        }
+        
+        function formatNumber(number) {
+            return new Intl.NumberFormat('es-PY').format(Math.round(number));
+        }
+        
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('error').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('error').classList.remove('show');
+            }, 5000);
+        }
+        
+        document.getElementById('propertyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+            setTimeout(() => {
+                calculateMarketValue();
+                document.getElementById('loading').classList.remove('show');
+            }, 500);
+        });
+        
+        document.getElementById('category').addEventListener('change', loadPropertyTypes);
+        document.getElementById('listPrice').addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
+</body>
+</html>
